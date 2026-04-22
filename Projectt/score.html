@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Score - Elite Golf Club</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; }
+        .header { background: #1e3c72; color: white; padding: 20px 40px; }
+        .header h1 { font-size: 24px; }
+        .container { max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        .form-box { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .form-box h2 { margin-bottom: 30px; color: #333; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #333; font-weight: 500; }
+        input, select { 
+            width: 100%; padding: 12px; border: 2px solid #e1e1e1; 
+            border-radius: 6px; font-size: 14px;
+        }
+        input:focus, select:focus { outline: none; border-color: #2a5298; }
+        .btn-group { display: flex; gap: 10px; margin-top: 30px; }
+        button, .btn-back { 
+            flex: 1; padding: 14px; border-radius: 6px; font-weight: 600;
+            cursor: pointer; text-decoration: none; text-align: center;
+        }
+        button { background: #1e3c72; color: white; border: none; }
+        button:hover { background: #2a5298; }
+        .btn-back { background: #e1e1e1; color: #333; border: none; }
+        .success { 
+            background: #d4edda; color: #155724; padding: 15px; 
+            border-radius: 6px; margin-bottom: 20px; display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏌️ Elite Golf Club</h1>
+    </div>
+    <div class="container">
+        <div class="form-box">
+            <h2>Add New Score</h2>
+            <div class="success" id="success">Score added successfully!</div>
+            <form id="scoreForm">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Course Name</label>
+                    <input type="text" id="course" placeholder="e.g. Green Valley Golf Course" required>
+                </div>
+                <div class="form-group">
+                    <label>Your Score</label>
+                    <input type="number" id="score" placeholder="e.g. 72" min="50" max="150" required>
+                </div>
+                <div class="form-group">
+                    <label>Course Par</label>
+                    <input type="number" id="par" placeholder="e.g. 72" value="72" required>
+                </div>
+                <div class="btn-group">
+                    <a href="dashboard.html" class="btn-back">Cancel</a>
+                    <button type="submit">Save Score</button>
+                </div>
+            </form>
+        </div>
+    <script>
+        if(!localStorage.getItem('golfUser')) window.location.href = 'index.html';
+        document.getElementById('date').valueAsDate = new Date();
+        
+        document.getElementById('scoreForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const scores = JSON.parse(localStorage.getItem('golfScores') || '[]');
+            scores.push({
+                date: document.getElementById('date').value,
+                course: document.getElementById('course').value,
+                score: parseInt(document.getElementById('score').value),
+                par: parseInt(document.getElementById('par').value)
+            });
+            localStorage.setItem('golfScores', JSON.stringify(scores));
+            document.getElementById('success').style.display = 'block';
+            setTimeout(() => window.location.href = 'dashboard.html', 1000);
+        });
+    </script>
+</body>
+</html>

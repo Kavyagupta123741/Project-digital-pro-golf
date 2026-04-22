@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Elite Golf Club</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; }
+        .header { 
+            background: #1e3c72; color: white; padding: 20px 40px; 
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .header h1 { font-size: 24px; }
+        .user-info { display: flex; gap: 20px; align-items: center; }
+        .logout { background: white; color: #1e3c72; padding: 8px 20px; 
+                 border-radius: 5px; cursor: pointer; font-weight: 600; border: none; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .card h3 { color: #666; font-size: 14px; margin-bottom: 10px; }
+        .card .value { font-size: 32px; font-weight: 700; color: #1e3c72; }
+        .actions { display: flex; gap: 15px; margin-bottom: 30px; }
+        .btn { 
+            padding: 12px 30px; background: #1e3c72; color: white; border: none;
+            border-radius: 6px; font-weight: 600; cursor: pointer; text-decoration: none;
+        }
+        .btn:hover { background: #2a5298; }
+        .scores { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .scores h2 { margin-bottom: 20px; color: #333; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px; background: #f8f9fa; color: #666; font-weight: 600; }
+        td { padding: 15px 12px; border-top: 1px solid #eee; }
+        .empty { text-align: center; padding: 40px; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏌️ Elite Golf Dashboard</h1>
+        <div class="user-info">
+            <span id="userEmail"></span>
+            <button class="logout" onclick="logout()">Logout</button>
+        </div>
+    <div class="container">
+        <div class="stats">
+            <div class="card">
+                <h3>Games Played</h3>
+                <div class="value" id="gamesPlayed">0</div>
+            </div>
+            <div class="card">
+                <h3>Best Score</h3>
+                <div class="value" id="bestScore">-</div>
+            </div>
+            <div class="card">
+                <h3>Average Score</h3>
+                <div class="value" id="avgScore">-</div>
+            </div>
+        <div class="actions">
+            <a href="score.html" class="btn">+ Add New Score</a>
+        </div>
+        <div class="scores">
+            <h2>Recent Scores</h2>
+            <table id="scoreTable">
+                <thead>
+                    <tr><th>Date</th><th>Course</th><th>Score</th><th>Par</th></tr>
+                </thead>
+                <tbody id="scoreBody">
+                    <tr><td colspan="4" class="empty">No scores yet. Add your first game!</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        if(!localStorage.getItem('golfUser')) window.location.href = 'index.html';
+        document.getElementById('userEmail').textContent = localStorage.getItem('golfUser');
+        
+        function logout() {
+            localStorage.removeItem('golfUser');
+            window.location.href = 'index.html';
+        }
+        
+        function loadScores() {
+            const scores = JSON.parse(localStorage.getItem('golfScores') || '[]');
+            const tbody = document.getElementById('scoreBody');
+            if(scores.length === 0) return;
+            
+            document.getElementById('gamesPlayed').textContent = scores.length;
+            const bestScore = Math.min(...scores.map(s => s.score));
+            document.getElementById('bestScore').textContent = bestScore;
+            const avg = Math.round(scores.reduce((a,b) => a + b.score, 0) / scores.length);
+            document.getElementById('avgScore').textContent = avg;
+            
+            tbody.innerHTML = scores.reverse().map(s => 
+                `<tr><td>${s.date}</td><td>${s.course}</td><td><strong>${s.score}</strong></td><td>${s.par}</td></tr>`
+            ).join('');
+        }
+        loadScores();
+    </script>
+</body>
+</html>
